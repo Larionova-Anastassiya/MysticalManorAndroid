@@ -12,7 +12,6 @@
 ![Retrofit](https://img.shields.io/badge/Retrofit-REST-9476D2?style=flat-square)
 ![Firebase](https://img.shields.io/badge/Firebase-Auth-E6BE73?style=flat-square)
 
-<img src="app/src/main/res/drawable/magical_manor.jpg" width="600" alt="Mystical Manor">
 
 </div>
 
@@ -46,41 +45,46 @@ Creature statistics come from the D&D 5e API and are scaled to fit my combat sys
 | Use previously cached creatures | Personal journal and victory history |
 | Temporary hero progress | Persistent local hero progress and account profile |
 
-## 🖼️ Screenshots
 
-The following screenshots show the earlier working versions of the project.
 
-<details open><summary>Manor & adventure</summary>
-<p align="center">
-<img src="screenshots/01-character-selection.jpg" width="230" alt="Character selection">
-<img src="screenshots/02-grand-hall.jpg" width="230" alt="Grand hall">
-<img src="screenshots/03-exploration.jpg" width="230" alt="Exploration">
-<img src="screenshots/04-battle.jpg" width="230" alt="Battle">
-<img src="screenshots/05-inventory.jpg" width="230" alt="Inventory">
-<img src="screenshots/06-achievements.jpg" width="230" alt="Achievements">
-</p></details>
 
-<details><summary>Explorer's Journal</summary>
-<p align="center">
-<img src="task3-quest-board.jpg" width="230" alt="Journal screen">
-<img src="task3-quest-board1.jpg" width="230" alt="Journal screen">
-<img src="task3-quest-board2.jpg" width="230" alt="Journal screen">
-<img src="task3-quest-board3.jpg" width="230" alt="Journal screen">
-<img src="task3-quest-board4.jpg" width="230" alt="Journal screen">
-<img src="task3-quest-board5.jpg" width="230" alt="Journal screen">
-<img src="task3-quest-board6.jpg" width="230" alt="Journal screen">
-</p></details>
+## 📸 Screenshots
 
-<details><summary>Arcane Bestiary</summary>
-<p align="center">
-<img src="screenshots/task4-abilities.jpg" width="230" alt="Bestiary screen">
-<img src="screenshots/task4-details.jpg" width="230" alt="Bestiary screen">
-<img src="screenshots/task4-error.jpg" width="230" alt="Bestiary screen">
-<img src="screenshots/task4-list.jpg" width="230" alt="Bestiary screen">
-<img src="screenshots/task4-loading.jpg" width="230" alt="Bestiary screen">
-<img src="screenshots/task4-search.jpg" width="230" alt="Bestiary screen">
-<img src="screenshots/task4.jpg" width="230" alt="Bestiary screen">
-</p></details>
+*Take a glimpse into the magical world of Mystical Manor.*
+
+<div align="center">
+
+  <img src="screenshots/1.jpg" width="200" />
+  <img src="screenshots/2.jpg" width="200" />
+  <img src="screenshots/3.jpg" width="200" />
+  <img src="screenshots/4.jpg" width="200" />
+
+  <img src="screenshots/5.jpg" width="200" />
+  <img src="screenshots/6.jpg" width="200" />
+  <img src="screenshots/7.jpg" width="200" />
+  <img src="screenshots/8.jpg" width="200" />
+
+  <img src="screenshots/9.jpg" width="200" />
+  <img src="screenshots/10.jpg" width="200" />
+  <img src="screenshots/11.jpg" width="200" />
+  <img src="screenshots/12.jpg" width="200" />
+
+  <img src="screenshots/13.jpg" width="200" />
+  <img src="screenshots/14.jpg" width="200" />
+  <img src="screenshots/15.jpg" width="200" />
+  <img src="screenshots/16.jpg" width="200" />
+
+  <img src="screenshots/17.jpg" width="200" />
+  <img src="screenshots/18.jpg" width="200" />
+  <img src="screenshots/19.jpg" width="200" />
+  <img src="screenshots/20.jpg" width="200" />
+
+  <br />
+
+  <i>✦ Every painting hides a world. Every explorer has a story. ✦</i>
+
+</div>
+
 
 <!-- Add final-version screenshots here after capturing them. See SCREENSHOTS.md. -->
 

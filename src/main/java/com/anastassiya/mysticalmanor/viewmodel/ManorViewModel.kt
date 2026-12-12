@@ -6,11 +6,26 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.collect
 import kotlin.random.Random
 
-class ManorViewModel : ViewModel() {
+import androidx.lifecycle.viewModelScope
 
-    private val _uiState = MutableStateFlow(GameUiState())
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.layout.offset
+class ManorViewModel(private val repository: com.anastassiya.mysticalmanor.data.repository.BestiaryRepository, private val journal: com.anastassiya.mysticalmanor.data.repository.JournalRepository?, private val victory: (String) -> Unit, private val preferences: android.content.SharedPreferences? = null) : ViewModel() {
+
+    private var portalJob: Job? = null
+
+    private val gson = com.google.gson.Gson()
+    private val _uiState = MutableStateFlow(try {
+        preferences?.getString("hero", null)?.let { gson.fromJson(it, GameUiState::class.java) }?.let { it.copy(screen = if(it.playerName.isBlank()) GameScreen.WELCOME else GameScreen.HALL, isEnteringPainting = false) } ?: GameUiState()
+    } catch(e: Exception) { GameUiState() })
+    init { viewModelScope.launch { _uiState.collect { state -> preferences?.edit()?.putString("hero", gson.toJson(state))?.apply() } } }
     val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
 
     val rooms = listOf(
@@ -159,24 +174,51 @@ class ManorViewModel : ViewModel() {
     }
 
     fun enterPainting() {
+
         val painting = currentPainting ?: return
 
-        if (painting.id in uiState.value.completedPaintings) {
-            setMessage("This painting has already been restored.")
+        val state = _uiState.value
+
+        if (
+            painting.id in state.completedPaintings ||
+            state.isEnteringPainting
+        ) {
             return
         }
 
-        _uiState.update {
-            it.copy(
-                screen = GameScreen.BATTLE,
-                enemyHealth = 40,
-                achievements = it.achievements + Achievement(
-                    "first-painting",
-                    "First Painting",
-                    "Enter your first magical painting."
-                ),
-                message = "A ${painting.enemyName} appears!"
-            )
+        portalJob?.cancel()
+
+        portalJob = viewModelScope.launch {
+
+            _uiState.update {
+                it.copy(
+                    isEnteringPainting = true,
+                    message = "The portal is opening..."
+                )
+            }
+
+            val monster = try {
+                repository.getMonsterDetails(when(painting.id) { "starry" -> "ghost"; "garden" -> "owlbear"; else -> "wight" })
+            } catch(e: kotlinx.coroutines.CancellationException) { throw e } catch(e: Exception) {
+                _uiState.update { it.copy(isEnteringPainting = false, message = "Portal unavailable. Connect to the internet and try again.") }
+                return@launch
+            }
+            delay(650)
+            val hp = (monster.hitPoints / 2).coerceIn(20, 65)
+
+            _uiState.update {
+                it.copy(
+                    screen = GameScreen.BATTLE,
+                    isEnteringPainting = false,
+                    enemyHealth = hp, enemyMaxHealth = hp, encounterName = monster.name, enemyArmor = monster.armorClass.firstOrNull()?.value ?: 10, enemyStrength = monster.strength, enemyXp = (monster.xp / 10).coerceIn(20, 200),
+                    achievements = it.achievements + Achievement(
+                        "first-painting",
+                        "First Painting",
+                        "Enter your first magical painting."
+                    ),
+                    message = "A ${monster.name} appears!"
+                )
+            }
         }
     }
 
@@ -198,7 +240,7 @@ class ManorViewModel : ViewModel() {
             }
         }
 
-        val remaining = (state.enemyHealth - damage).coerceAtLeast(0)
+        val remaining = (state.enemyHealth - (damage - state.enemyArmor / 4).coerceAtLeast(1)).coerceAtLeast(0)
 
         if (remaining == 0) {
             val paintingId = state.selectedPaintingId ?: return
@@ -213,23 +255,28 @@ class ManorViewModel : ViewModel() {
                     screen = GameScreen.PAINTING,
                     enemyHealth = 0,
                     gold = it.gold + 20,
-                    experience = it.experience + 50,
+                    experience = it.experience + state.enemyXp,
                     inventory = it.inventory + key,
                     completedPaintings = it.completedPaintings + paintingId,
                     enemiesDefeated = it.enemiesDefeated + 1,
                     achievements = it.achievements + Achievement(
                         "hunter", "Monster Hunter", "Defeat a Shadow Guardian."
                     ),
-                    message = "Guardian defeated! +50 XP, +20 gold, Golden Key."
+                    message = "${state.encounterName} defeated! +${state.enemyXp} XP, +20 gold, Golden Key."
                 )
             }
+            victory("${state.encounterName} defeated!")
+            if (journal != null) viewModelScope.launch {
+                try { journal?.recordVictory(state.encounterName, paintingId, state.enemyXp) } catch(e: kotlinx.coroutines.CancellationException) { throw e } catch(e: Exception) { setMessage("Victory earned; journal could not be saved.") }
+            }
         } else {
-            val enemyDamage = Random.nextInt(6, 13)
+            val enemyDamage = Random.nextInt(4, 9) + state.enemyStrength / 4
             val newHealth = (state.health - enemyDamage).coerceAtLeast(0)
 
             _uiState.update {
                 it.copy(
                     enemyHealth = remaining,
+                    combatPulse = it.combatPulse + 1,
                     health = newHealth,
                     message = if (newHealth == 0)
                         "You have fallen! Return to the hall to restart."
@@ -274,14 +321,25 @@ class ManorViewModel : ViewModel() {
     }
 
     fun navigate(screen: GameScreen) {
-        _uiState.update { it.copy(screen = screen) }
+
+        if (_uiState.value.isEnteringPainting) {
+            portalJob?.cancel()
+        }
+
+        _uiState.update {
+            it.copy(
+                screen = screen,
+                isEnteringPainting = false
+            )
+        }
+    }
+
+    fun restart() {
+        portalJob?.cancel()
+        _uiState.value = GameUiState()
     }
 
     fun setMessage(message: String) {
         _uiState.update { it.copy(message = message) }
-    }
-
-    fun restart() {
-        _uiState.value = GameUiState()
     }
 }

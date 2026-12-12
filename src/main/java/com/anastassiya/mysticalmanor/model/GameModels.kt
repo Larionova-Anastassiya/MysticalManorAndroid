@@ -68,6 +68,15 @@ data class GameUiState(
     val selectedRoomId: String? = null,
     val selectedPaintingId: String? = null,
     val enemyHealth: Int = 40,
+    val enemyMaxHealth: Int = 40,
+    val encounterName: String = "",
+    val enemyArmor: Int = 10,
+    val enemyStrength: Int = 10,
+    val enemyXp: Int = 50,
     val message: String = "Welcome to Mystical Manor.",
-    val enemiesDefeated: Int = 0
+    val enemiesDefeated: Int = 0,
+
+    val isEnteringPainting: Boolean = false,
+
+    val combatPulse: Int = 0
 )
